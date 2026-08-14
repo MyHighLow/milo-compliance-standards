@@ -1,0 +1,23 @@
+name: Validate rules
+
+# Rules are fetched from this repository at audit time with no redeploy, so this
+# workflow is the only thing standing between an edit and a live audit.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned to release tags, not branches -- see rules/CI-002.md.
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Validate rule files
+        run: python -m unittest discover tests -v
